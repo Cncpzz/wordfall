@@ -404,6 +404,8 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe178;outline-offse
   const glosses = window.WORDFALL_GLOSSES || {};
   const glossaryWords = Object.keys(glosses);
   const allWords = Array.from(new Set([...pool.map(item=>Array.isArray(item)?normalizeWord(item[0]):''),...glossaryWords].filter(Boolean)));
+  const avatarCache=new Map();
+  function warmAvatars(){if(typeof Image==='undefined')return;for(let role=1;role<=8;role++){const src=`avatars/level-${role}-transparent.png`;if(!avatarCache.has(src)){const image=new Image();image.decoding='async';image.src=src;avatarCache.set(src,image)}}}
   const rich = [
     {w:'reluctant',m:'不情愿的',syn:['unwilling','hesitant','eager'],sentence:'The robot was reluctant to board the midnight flight.',dialog:['我不想上这班飞机。','这个词表示“不情愿”，不是“可靠”。','我超级期待上飞机！'],roast:'嘴上说不想，脚已经踩进登机口了。'},
     {w:'substantial',m:'大量的，实质的',syn:['significant','minor','temporary'],sentence:'The repair requires a substantial amount of energy.',dialog:['只需要一点点能量。','需要相当多的能量。','这只是临时故障。'],roast:'这次故障的体量已经不是“一点点”了。'},
@@ -671,7 +673,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe178;outline-offse
   $('#play').onclick=openChapterSelect;$('#rpgClose').onclick=closeDungeon;$('#rpgExit').onclick=closeDungeon;$('#spellSubmit').onclick=submitSpell;$('#spellInput')?.addEventListener?.('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitSpell()}});$('#free').textContent='记忆裂缝';$('#free').onclick=wrongBook;
   $('#levelPanel').onclick=openCharacterDrawer;$('#characterDisplay').onclick=()=>showCharacterPreview(state.level);
     function openCharacterDrawer(){
-    ensureUI();
+    ensureUI();warmAvatars();
     const drawer=$('#levelDrawer');
     drawer.innerHTML='<button class="level-close" id="levelClose" type="button">×</button><h3>角色进化档案</h3><p>点击已解锁角色进行切换。关卡入口在“进入副本”按钮中。</p><div class="level-list" id="characterList"></div>';
     const list=$('#characterList');
@@ -681,14 +683,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe178;outline-offse
       const unlocked=role<=maxRole;
       const card=document.createElement('button');
       card.type='button';card.dataset.role=role;card.className='level-item '+(unlocked?'unlocked':'locked')+(role===state.role?' current':'');card.disabled=false;card.setAttribute('aria-disabled','false');card.setAttribute('aria-label',unlocked?`角色形态 ${role}`:`预览锁定角色形态 ${role}`);
-      card.innerHTML='<span class="avatar-stage lv-'+role+'"><img src="avatars/level-'+role+'-transparent.png" alt="'+names[role-1]+'，第 '+role+' 阶角色立绘" loading="lazy" decoding="async"><i class="stage-aura"></i><i class="stage-sparks"></i><i class="stage-particles"></i></span><span><b>FORM '+role+'</b><small>'+names[role-1]+' · '+(unlocked?'已解锁':'第 '+((role-1)*4+1)+' 关解锁')+'</small></span>';
+      card.innerHTML='<span class="avatar-stage lv-'+role+'"><img src="avatars/level-'+role+'-transparent.png" alt="'+names[role-1]+'，第 '+role+' 阶角色立绘" loading="eager" decoding="async" width="112" height="118"><i class="stage-aura"></i><i class="stage-sparks"></i><i class="stage-particles"></i></span><span><b>FORM '+role+'</b><small>'+names[role-1]+' · '+(unlocked?'已解锁':'第 '+((role-1)*4+1)+' 关解锁')+'</small></span>';
       card.onclick=()=>{if(unlocked){state.role=role;updateChapterHud();openCharacterDrawer()}showCharacterPreview(role)};list.appendChild(card);
     }
     drawer.classList.add('show');$('#levelClose').onclick=()=>drawer.classList.remove('show');
   }
   function showCharacterPreview(level){const form=Math.min(8,Math.max(1,Number(level)||state.role));const names=['BEGINNER','ROOKIE','SCOUT','HUNTER','VANGUARD','ELITE','LEGEND','ASCENDANT'];const maxRole=Math.min(8,Math.ceil(state.unlocked/4));$('#previewStage').className=`preview-art avatar-stage lv-${form}`;$('#previewAvatar').src=`avatars/level-${form}-transparent.png`;$('#previewAvatar').loading='lazy';$('#previewAvatar').decoding='async';$('#previewTitle').textContent=`LV.${form} · ${names[form-1]}`;$('#previewNeed').textContent=form<8?`距下一形态还差 ${Math.max(0,form*4+1-state.unlocked)} 关`:'终极形态';$('#previewState').textContent=form<=maxRole?'已解锁形态 · 可装备':'锁定预览 · 通关后可装备';$('#characterPreview').classList.add('show');$('#characterPreview').setAttribute('aria-hidden','false')}
   $('#previewClose').onclick=()=>{$('#characterPreview').classList.remove('show');$('#characterPreview').setAttribute('aria-hidden','true')};$('#characterPreview').onclick=event=>{if(event.target===$('#characterPreview'))$('#previewClose').click()};
-  updateChapterHud();ensureWrongBook();
+  updateChapterHud();ensureWrongBook();warmAvatars();
 })();
 
 
