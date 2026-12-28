@@ -426,12 +426,14 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe178;outline-offse
   const bossMethods=['霜蓝炮击','双管连发','裂空追踪'];
   const LEVELS = 30;
   const LEVELS_PER_CHAPTER=5;
+  // 展示模式：所有章节和角色直接开放，便于现场演示完整内容。
+  const DEMO_UNLOCK_ALL = true;
   const bossNames = ['BOSS 1','BOSS 2','BOSS 3'];
   const bossIcons = ['🟣','⚙️','🗿','🐺','👑','🛸','🐉','☄️'];
   const saved = (()=>{try{return JSON.parse(localStorage.getItem('wordfall-campaign')||'{}')||{}}catch{return {}}})();
   const state = {
     level:Math.min(LEVELS,Math.max(1,saved.level||1)),
-    unlocked:Math.min(LEVELS,Math.max(1,saved.unlocked||saved.level||1)),
+    unlocked:DEMO_UNLOCK_ALL?LEVELS:Math.min(LEVELS,Math.max(1,saved.unlocked||saved.level||1)),
     question:0,
     correct:0,
     answered:false,
@@ -453,7 +455,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #ffe178;outline-offse
     reviewOnly:false,
     audio:null
   };
-  function save(){try{localStorage.setItem('wordfall-campaign',JSON.stringify({level:state.level,unlocked:state.unlocked,role:state.role,wrongWords:state.wrongWords,seenWords:[...state.seenWords],wrongAttempts:state.wrongAttempts,correctStreak:state.correctStreak,mastery:state.mastery}))}catch{}}
+  function save(){try{localStorage.setItem('wordfall-campaign',JSON.stringify({level:state.level,unlocked:DEMO_UNLOCK_ALL?LEVELS:state.unlocked,role:state.role,wrongWords:state.wrongWords,seenWords:[...state.seenWords],wrongAttempts:state.wrongAttempts,correctStreak:state.correctStreak,mastery:state.mastery}))}catch{}}
   function normalizeWord(value){return String(value||'').toLowerCase().trim()}
   function sentenceCase(value){const text=normalizeWord(value);return text?text[0].toUpperCase()+text.slice(1):text}
   function recordFor(word){const key=normalizeWord(word);if(!key)return null;if(!state.mastery[key])state.mastery[key]={level:0,wrongCount:state.wrongAttempts[key]||0,correctStreak:0,lastAnsweredAt:0,nextReviewAt:0,mastered:false};const r=state.mastery[key];r.level=Number(r.level)||0;r.wrongCount=Number(r.wrongCount)||0;r.correctStreak=Number(r.correctStreak)||0;r.lastAnsweredAt=Number(r.lastAnsweredAt)||0;r.nextReviewAt=Number(r.nextReviewAt)||0;r.mastered=Boolean(r.mastered);return r}
