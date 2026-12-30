@@ -1,0 +1,33 @@
+/* notice.css — 存档/存储提示条（重构新增） */
+.storage-notice {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  z-index: 9999;
+  display: none;
+  align-items: center;
+  gap: 12px;
+  max-width: min(560px, calc(100vw - 32px));
+  padding: 12px 16px;
+  border: 1px solid rgba(255, 196, 107, .45);
+  border-radius: 10px;
+  background: rgba(12, 17, 46, .94);
+  color: #ffe9c2;
+  font-size: 13px;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35);
+  transform: translateX(-50%);
+}
+.storage-notice.show { display: flex; }
+.storage-notice button {
+  flex: none;
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid rgba(255, 233, 194, .35);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  cursor: pointer;
+}

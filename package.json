@@ -1,0 +1,16 @@
+{
+  "name": "wordfall",
+  "version": "2.2.0",
+  "private": true,
+  "description": "Wordfall · 词坠城 — 静态英语词汇闯关 RPG（拆分重构版）",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/quiz.test.mjs tests/storage.test.mjs tests/stars.test.mjs tests/sampling.test.mjs tests/plan.test.mjs tests/stargate.test.mjs tests/content.test.mjs",
+    "start": "python -m http.server 8080",
+    "build": "node scripts/build-dist.mjs"
+  },
+  "license": "GPL-3.0-only",
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

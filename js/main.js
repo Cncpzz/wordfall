@@ -1,0 +1,170 @@
+// main.js — 事件绑定、启动与全局快捷键
+import { state } from './store.js';
+import {
+  initUI, openChapterSelect, closeChapterSelect, closeDungeon, wrongBook,
+  openCharacterDrawer, showCharacterPreview, submitSpell
+} from './ui.js';
+import { isChapterMapOpen } from './map.js';
+import { IS_DEMO_BUILD, CHAPTERS, LEVELS, ALL_CHAPTERS, FULL_LEVELS } from './config.js';
+import { pool } from './data.js';
+
+const $ = selector => document.querySelector(selector);
+
+const STORAGE_MESSAGES = {
+  corrupt: '检测到存档数据损坏，已重置为初始进度，并备份了原始数据。',
+  unavailable: '浏览器本地存储不可用，本次进度可能无法保存。',
+  'quota-seen-words': '本地存储空间不足，已精简进度数据（未保存已见词记录）。',
+  'quota-minimal': '本地存储空间严重不足，仅保留了关卡与角色进度。',
+  failed: '本地存储写入失败，本次进度可能无法保存。'
+};
+
+function showStorageNotice(message) {
+  let notice = $('#storageNotice');
+  if (!notice) {
+    notice = document.createElement('div');
+    notice.id = 'storageNotice';
+    notice.className = 'storage-notice';
+    notice.setAttribute('role', 'status');
+    notice.setAttribute('aria-live', 'polite');
+    document.body.appendChild(notice);
+  }
+  notice.innerHTML = `<span>${message}</span><button type="button" aria-label="关闭提示">×</button>`;
+  notice.querySelector('button').onclick = () => notice.classList.remove('show');
+  notice.classList.add('show');
+}
+
+function initMotionToggle() {
+  const motionKey = 'wordfall-reduce-motion';
+  const systemReduce = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  let storedMotion = null;
+  try {
+    storedMotion = localStorage.getItem(motionKey);
+  } catch { /* 存储不可用时按系统偏好处理 */ }
+  document.body.classList.toggle('reduce-motion', storedMotion === '1' || (storedMotion === null && systemReduce));
+  if ($('#motionToggle')) return;
+  const motion = document.createElement('button');
+  motion.id = 'motionToggle';
+  motion.type = 'button';
+  motion.className = 'motion-toggle';
+  motion.setAttribute('aria-label', '减少动画设置');
+  const refreshMotionLabel = () => {
+    const reduced = document.body.classList.contains('reduce-motion');
+    motion.textContent = reduced ? '减少动画：开' : '减少动画：关';
+    motion.setAttribute('aria-pressed', reduced);
+  };
+  refreshMotionLabel();
+  motion.onclick = () => {
+    const off = !document.body.classList.contains('reduce-motion');
+    document.body.classList.toggle('reduce-motion', off);
+    try { localStorage.setItem(motionKey, off ? '1' : '0'); } catch { /* 存储不可用时仅本次会话生效 */ }
+    refreshMotionLabel();
+  };
+  document.body.appendChild(motion);
+}
+
+function bindEvents() {
+  $('#play').onclick = () => openChapterSelect();
+  $('#rpgClose').onclick = closeDungeon;
+  $('#rpgExit').onclick = closeDungeon;
+  $('#spellSubmit').onclick = submitSpell;
+  $('#spellInput')?.addEventListener('keydown', event => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submitSpell();
+    }
+  });
+  const free = $('#free');
+  free.textContent = '记忆裂缝';
+  free.onclick = wrongBook;
+  $('#levelPanel').onclick = openCharacterDrawer;
+  $('#characterDisplay').onclick = () => showCharacterPreview(state.role);
+  $('#previewClose').onclick = () => {
+    $('#characterPreview').classList.remove('show');
+    $('#characterPreview').setAttribute('aria-hidden', 'true');
+  };
+  $('#characterPreview').onclick = event => {
+    if (event.target === $('#characterPreview')) $('#previewClose').click();
+  };
+  $('#characterPreview').addEventListener('keydown', event => {
+    if (event.key === 'Escape') $('#previewClose').click();
+  });
+
+  window.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      if ($('#wordDetail')?.classList.contains('show')) {
+        $('#wordDetail').click();
+        return;
+      }
+      if ($('#characterPreview')?.classList.contains('show')) {
+        $('#previewClose').click();
+        return;
+      }
+      if ($('#levelDrawer')?.classList.contains('show')) {
+        $('#levelDrawer').classList.remove('show');
+        return;
+      }
+      if ($('#wrongBook')?.classList.contains('show')) {
+        $('#wrongBookClose').click();
+        return;
+      }
+      if (isChapterMapOpen()) {
+        closeChapterSelect();
+        return;
+      }
+      if ($('#rpgModal')?.classList.contains('show')) {
+        closeDungeon();
+        return;
+      }
+    }
+    if ($('#rpgModal')?.classList.contains('show') && !state.answered && ['1', '2', '3', '4'].includes(event.key)) {
+      const buttons = [...document.querySelectorAll('.rpg-answer')];
+      const target = buttons[Number(event.key) - 1];
+      if (target) {
+        event.preventDefault();
+        target.click();
+      }
+    }
+  });
+}
+
+function reportStorageStatus() {
+  if (state.storageWarning === 'corrupt') showStorageNotice(STORAGE_MESSAGES.corrupt);
+  else if (state.storageWarning === 'unavailable') showStorageNotice(STORAGE_MESSAGES.unavailable);
+  window.addEventListener('wordfall:storage', event => {
+    const { status, reason } = event.detail || {};
+    if (status === 'ok') return;
+    const message = status === 'trimmed'
+      ? STORAGE_MESSAGES[reason] || STORAGE_MESSAGES['quota-seen-words']
+      : STORAGE_MESSAGES.failed;
+    showStorageNotice(message);
+  });
+}
+
+// 演示版（构建风味 demo）：改标题、在品牌旁加演示版徽标；两份构建都显示真实词库规模
+function applyBuildFlavor() {
+  const poolCount = $('#poolCount');
+  if (poolCount) poolCount.textContent = pool.length.toLocaleString('en-US');
+  if (!IS_DEMO_BUILD) return;
+  document.title = 'Wordfall · 词坠城（演示版）';
+  const brand = document.querySelector('.brand');
+  if (brand && !brand.querySelector('.build-badge')) {
+    const badge = document.createElement('span');
+    badge.className = 'build-badge';
+    badge.innerHTML = `<span class="badge-long">演示版 · 前 ${CHAPTERS.length} 章 ${LEVELS} 关 / 完整版 ${ALL_CHAPTERS.length} 章 ${FULL_LEVELS} 关</span><span class="badge-short">演示版</span>`;
+    brand.appendChild(badge);
+  }
+}
+
+function init() {
+  applyBuildFlavor();
+  initUI();
+  initMotionToggle();
+  bindEvents();
+  reportStorageStatus();
+}
+
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}

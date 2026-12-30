@@ -1,0 +1,8 @@
+/* block 18 id="ultimate-layout-fix" */
+.character-display{top:112px!important}.character-display .avatar-stage img{object-fit:contain!important;object-position:center 55%!important}@media(max-width:1100px){.character-display{top:112px!important}}@media(max-width:800px){.character-display{top:104px!important}}
+/* block 19 id="avatar-card-drop" */
+.level-item .avatar-stage img,.preview-art img{transform:translateY(18px)!important}.level-item .avatar-stage{padding-top:8px!important}@media(max-width:800px){.level-item .avatar-stage img,.preview-art img{transform:translateY(12px)!important}}
+/* block 20 id="wordfall-final-layout" */
+@media(max-width:360px){.character-display{right:150px!important;width:140px!important;height:190px!important}.character-display .avatar-stage{transform:scale(.58)}}.wrong-filter{box-sizing:border-box;width:100%;min-height:44px;margin:8px 0;padding:10px 12px;border:1px solid rgba(165,221,231,.28);border-radius:8px;background:rgba(0,0,0,.25);color:#fff}
+/* block 21 id="wordfall-level7-restored-display" */
+.level-item .avatar-stage.lv-7 img,.preview-art.lv-7 img,.character-display .avatar-stage.lv-7 img{transform:none!important;object-fit:contain!important;object-position:center 50%!important;transform-origin:center center!important}
