@@ -584,6 +584,10 @@ export function isChapterMapOpen() {
   return mapOpen;
 }
 
+export function refreshChapterMapMotion() {
+  if (mapOpen) startFallingWords();
+}
+
 export function openChapterMap(options = {}) {
   ensureMap();
   handlers = options.handlers || {};
@@ -598,6 +602,7 @@ export function openChapterMap(options = {}) {
   const root = $('#chapterMap');
   root.classList.add('show');
   document.body.classList.add('map-open');
+  document.dispatchEvent(new Event('wordfall:mapchange'));
 
   const scroll = $('#mapScroll');
   if (scroll) scroll.scrollTop = scroll.scrollHeight;
@@ -628,5 +633,6 @@ export function closeChapterMap() {
   $('#mapBubble')?.classList.remove('show', 'below');
   $('#chapterMap')?.classList.remove('show');
   document.body.classList.remove('map-open');
+  document.dispatchEvent(new Event('wordfall:mapchange'));
   handlers = {};
 }

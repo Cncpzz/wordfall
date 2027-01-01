@@ -3,8 +3,8 @@
 
 body.map-open { overflow: hidden; }
 /* 地图打开时，角色抽屉与角色预览仍需浮在地图之上（地图 z-index: 95；首页样式用了 !important，这里同权重覆盖） */
-body.map-open .level-drawer { z-index: 126 !important; }
-body.map-open .character-preview { z-index: 128 !important; }
+body.map-open .level-drawer { z-index: 280 !important; }
+body.map-open .character-preview { z-index: 270 !important; }
 
 .chapter-map {
   --map-cyan: #6fe6ff;
@@ -45,6 +45,11 @@ body.map-open .character-preview { z-index: 128 !important; }
     radial-gradient(ellipse at 84% 24%, rgba(255, 108, 190, .16), transparent 58%),
     radial-gradient(ellipse at 50% 102%, rgba(255, 196, 107, .14), transparent 52%);
   mix-blend-mode: screen;
+  animation: mapGlowDrift 24s ease-in-out infinite alternate;
+}
+@keyframes mapGlowDrift {
+  from { opacity: .72; transform: translate3d(-.6%, 0, 0) scale(1); }
+  to { opacity: 1; transform: translate3d(.6%, -.4%, 0) scale(1.035); }
 }
 .map-veil {
   position: absolute;

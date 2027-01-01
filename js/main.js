@@ -4,8 +4,8 @@ import {
   initUI, openChapterSelect, closeChapterSelect, closeDungeon, wrongBook,
   openCharacterDrawer, showCharacterPreview, submitSpell
 } from './ui.js';
-import { isChapterMapOpen } from './map.js';
-import { IS_DEMO_BUILD, CHAPTERS, LEVELS, ALL_CHAPTERS, FULL_LEVELS } from './config.js';
+import { isChapterMapOpen, refreshChapterMapMotion } from './map.js';
+import { IS_DEMO_BUILD, DEMO_UNLOCK_ALL, CHAPTERS, LEVELS, ALL_CHAPTERS, FULL_LEVELS } from './config.js';
 import { pool } from './data.js';
 
 const $ = selector => document.querySelector(selector);
@@ -33,14 +33,36 @@ function showStorageNotice(message) {
   notice.classList.add('show');
 }
 
+function syncAmbientMotion() {
+  const video = $('.wallpaper-video');
+  if (!video) return;
+  if (document.hidden || document.body.classList.contains('reduce-motion') || isChapterMapOpen()) {
+    video.pause();
+    return;
+  }
+  if (video.paused) video.play().catch(() => {});
+}
+
 function initMotionToggle() {
   const motionKey = 'wordfall-reduce-motion';
-  const systemReduce = Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches);
+  const motionPreference = window.matchMedia?.('(prefers-reduced-motion: reduce)');
   let storedMotion = null;
   try {
     storedMotion = localStorage.getItem(motionKey);
   } catch { /* 存储不可用时按系统偏好处理 */ }
-  document.body.classList.toggle('reduce-motion', storedMotion === '1' || (storedMotion === null && systemReduce));
+  let hasUserPreference = storedMotion !== null;
+  const applyPreference = reduced => {
+    const changed = document.body.classList.contains('reduce-motion') !== reduced;
+    document.body.classList.toggle('reduce-motion', reduced);
+    if (changed) refreshChapterMapMotion();
+    syncAmbientMotion();
+  };
+  applyPreference(storedMotion === '1' || (storedMotion === null && Boolean(motionPreference?.matches)));
+  motionPreference?.addEventListener?.('change', event => {
+    if (!hasUserPreference) applyPreference(event.matches);
+  });
+  document.addEventListener('visibilitychange', syncAmbientMotion);
+  document.addEventListener('wordfall:mapchange', syncAmbientMotion);
   if ($('#motionToggle')) return;
   const motion = document.createElement('button');
   motion.id = 'motionToggle';
@@ -55,8 +77,9 @@ function initMotionToggle() {
   refreshMotionLabel();
   motion.onclick = () => {
     const off = !document.body.classList.contains('reduce-motion');
-    document.body.classList.toggle('reduce-motion', off);
+    hasUserPreference = true;
     try { localStorage.setItem(motionKey, off ? '1' : '0'); } catch { /* 存储不可用时仅本次会话生效 */ }
+    applyPreference(off);
     refreshMotionLabel();
   };
   document.body.appendChild(motion);
@@ -144,13 +167,16 @@ function reportStorageStatus() {
 function applyBuildFlavor() {
   const poolCount = $('#poolCount');
   if (poolCount) poolCount.textContent = pool.length.toLocaleString('en-US');
-  if (!IS_DEMO_BUILD) return;
-  document.title = 'Wordfall · 词坠城（演示版）';
+  if (IS_DEMO_BUILD) document.title = 'Wordfall · 词坠城（演示版）';
+  if (!IS_DEMO_BUILD && !DEMO_UNLOCK_ALL) return;
   const brand = document.querySelector('.brand');
   if (brand && !brand.querySelector('.build-badge')) {
     const badge = document.createElement('span');
     badge.className = 'build-badge';
-    badge.innerHTML = `<span class="badge-long">演示版 · 前 ${CHAPTERS.length} 章 ${LEVELS} 关 / 完整版 ${ALL_CHAPTERS.length} 章 ${FULL_LEVELS} 关</span><span class="badge-short">演示版</span>`;
+    const label = IS_DEMO_BUILD
+      ? `演示版 · 前 ${CHAPTERS.length} 章 ${LEVELS} 关 / 完整版 ${ALL_CHAPTERS.length} 章 ${FULL_LEVELS} 关`
+      : `全关演示 · ${LEVELS} 关全开`;
+    badge.innerHTML = `<span class="badge-long">${label}</span><span class="badge-short">${IS_DEMO_BUILD ? '演示版' : '全关演示'}</span>`;
     brand.appendChild(badge);
   }
 }
