@@ -5,7 +5,7 @@ import {
   openCharacterDrawer, showCharacterPreview, submitSpell
 } from './ui.js';
 import { isChapterMapOpen, refreshChapterMapMotion } from './map.js';
-import { IS_DEMO_BUILD, DEMO_UNLOCK_ALL, CHAPTERS, LEVELS, ALL_CHAPTERS, FULL_LEVELS } from './config.js';
+import { IS_DEMO_BUILD, DEMO_UNLOCK_ALL, CHAPTERS, LEVELS, LEVELS_PER_CHAPTER, ALL_CHAPTERS, FULL_LEVELS } from './config.js';
 import { pool } from './data.js';
 
 const $ = selector => document.querySelector(selector);
@@ -167,6 +167,15 @@ function reportStorageStatus() {
 function applyBuildFlavor() {
   const poolCount = $('#poolCount');
   if (poolCount) poolCount.textContent = pool.length.toLocaleString('en-US');
+  const current = Math.min(LEVELS, Math.max(1, Number(state.currentLevel) || 1));
+  const chapter = Math.floor((current - 1) / LEVELS_PER_CHAPTER);
+  const gate = ((current - 1) % LEVELS_PER_CHAPTER) + 1;
+  const checkpoint = $('#campaignCheckpoint');
+  const unlocks = $('#campaignUnlocks');
+  const progress = $('#campaignProgressBar');
+  if (checkpoint) checkpoint.textContent = `第 ${chapter + 1} 章 · 第 ${gate} 关`;
+  if (unlocks) unlocks.textContent = `开放 ${state.unlocked} / ${LEVELS} 关${DEMO_UNLOCK_ALL ? ' · 全开' : ''}`;
+  if (progress) progress.style.width = `${Math.max(3, Math.min(100, (state.unlocked / LEVELS) * 100))}%`;
   if (IS_DEMO_BUILD) document.title = 'Wordfall · 词坠城（演示版）';
   if (!IS_DEMO_BUILD && !DEMO_UNLOCK_ALL) return;
   const brand = document.querySelector('.brand');

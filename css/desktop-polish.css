@@ -1,40 +1,113 @@
 /* Desktop campaign framing: give the first screen a clearer mission and progress scale. */
 @media (min-width: 801px) {
-  .hero-copy {
-    max-width: 620px;
-    padding: 30px 34px 26px;
-    border-color: rgba(111, 230, 255, .28);
-    background:
-      linear-gradient(112deg, rgba(4, 10, 28, .9), rgba(12, 9, 38, .74) 70%, rgba(12, 9, 38, .28)),
-      linear-gradient(90deg, rgba(111, 230, 255, .06), transparent 55%);
-    box-shadow: 0 26px 84px rgba(0, 0, 0, .42), inset 2px 0 rgba(111, 230, 255, .5);
+  .layout {
+    display: flex;
+    align-items: center;
+    padding-top: 26px;
+    padding-bottom: 58px;
   }
 
-  .hero-copy .tagline { max-width: 460px; line-height: 1.8; }
-  .hero-actions { align-items: center; margin-top: 22px; }
-  .hero-actions .play { min-height: 54px; }
-  .hero-actions #play { min-width: 214px; }
+  .hero-copy {
+    max-width: 740px;
+    padding: 40px 44px 34px;
+    border-color: rgba(111, 230, 255, .43);
+    background:
+      linear-gradient(112deg, rgba(3, 8, 25, .96), rgba(8, 13, 38, .91) 68%, rgba(19, 13, 43, .7)),
+      linear-gradient(100deg, rgba(75, 218, 255, .11), transparent 55%);
+    box-shadow: 0 32px 110px rgba(0, 0, 0, .52), inset 3px 0 rgba(111, 230, 255, .72),
+      0 0 0 1px rgba(255, 125, 205, .12), 0 0 48px rgba(70, 181, 255, .1);
+  }
+  .hero-copy::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 34px;
+    width: 46%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #65edff 35%, #fb7ad0 72%, transparent);
+    background-size: 220% 100%;
+    filter: drop-shadow(0 0 8px rgba(93, 225, 255, .82));
+    animation: heroSignal 3.2s linear infinite;
+    pointer-events: none;
+  }
+  .hero-copy::after {
+    content: "WORDFALL / NEON DISTRICT 07";
+    position: absolute;
+    right: 24px;
+    bottom: 17px;
+    color: rgba(135, 191, 220, .44);
+    font: 700 9px Rajdhani, sans-serif;
+    letter-spacing: .2em;
+    pointer-events: none;
+  }
+  @keyframes heroSignal {
+    from { background-position: 100% 0; opacity: .55; }
+    50% { opacity: 1; }
+    to { background-position: -100% 0; opacity: .55; }
+  }
+
+  .hero-copy .eyebrow { gap: 11px; font-size: 14px; letter-spacing: .22em; }
+  .hero-copy .eyebrow > span { width: 9px; height: 9px; box-shadow: 0 0 16px var(--pink); animation: signalBlink 1.8s ease-in-out infinite; }
+  .hero-copy .eyebrow > i { color: rgba(152, 183, 205, .56); font-style: normal; }
+  .quest-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-left: auto;
+    padding: 6px 9px;
+    border: 1px solid rgba(255, 116, 174, .32);
+    border-radius: 999px;
+    background: rgba(77, 21, 59, .38);
+    color: #ffc7e0;
+    font: 700 9px Rajdhani, sans-serif;
+    letter-spacing: .13em;
+    white-space: nowrap;
+  }
+  .quest-live::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #ff78b5; box-shadow: 0 0 10px #ff78b5; }
+  @keyframes signalBlink { 0%, 100% { opacity: .72; } 50% { opacity: 1; box-shadow: 0 0 20px var(--pink); } }
+  .hero-copy h1 { margin: 26px 0 20px; font-size: clamp(80px, 8.7vw, 124px); line-height: .84; letter-spacing: -.045em; text-shadow: 0 10px 42px rgba(85, 126, 255, .48), 0 0 75px rgba(68, 183, 255, .16); }
+  .hero-copy h1 em {
+    display: inline-block;
+    margin-top: 8px;
+    background: linear-gradient(100deg, #fff1b4 0%, #ffcb68 27%, #ff90c2 55%, #73e9ff 82%, #fff1b4 100%);
+    background-size: 220% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 5px 24px rgba(255, 114, 190, .28));
+    animation: titleFlux 8s linear infinite;
+  }
+  @keyframes titleFlux { to { background-position: 220% 0; } }
+  .hero-copy .tagline { max-width: 530px; margin: 0; color: #d5e7f3; font-size: 16px; line-height: 1.85; text-shadow: 0 2px 12px rgba(1, 5, 17, .78); }
+  .hero-actions { align-items: center; gap: 14px; margin-top: 28px; }
+  .hero-actions .play { min-height: 62px; padding: 16px 28px; font-size: 16px; }
+  .hero-actions #play { min-width: 244px; }
   .hero-actions #play:hover { box-shadow: 0 0 0 1px #fff, 0 0 26px rgba(255, 211, 107, .58); }
+  .hero-actions #free { min-width: 174px; }
 
   .campaign-brief {
     display: grid;
-    grid-template-columns: auto minmax(230px, 1fr);
+    grid-template-columns: auto minmax(300px, 1fr);
     align-items: center;
-    gap: 24px;
-    margin-top: 24px;
-    padding: 15px 18px;
-    border: 1px solid rgba(139, 194, 225, .16);
-    border-radius: 13px;
-    background: linear-gradient(100deg, rgba(7, 18, 38, .8), rgba(11, 18, 44, .36));
+    gap: 30px;
+    margin-top: 28px;
+    padding: 19px 21px;
+    border: 1px solid rgba(139, 194, 225, .23);
+    border-radius: 15px;
+    background: linear-gradient(100deg, rgba(8, 20, 43, .92), rgba(13, 18, 46, .73));
+    box-shadow: inset 0 1px rgba(255,255,255,.055), 0 14px 32px rgba(0,0,0,.23);
   }
-  .brief-stats { display: flex; align-items: center; gap: 16px; }
-  .brief-stats span { display: grid; gap: 1px; min-width: 42px; }
-  .brief-stats b { color: #eafaff; font: 800 19px Rajdhani, sans-serif; letter-spacing: .04em; }
-  .brief-stats small { color: #8faab9; font-size: 10px; letter-spacing: .08em; }
-  .brief-stats i { width: 1px; height: 28px; background: linear-gradient(transparent, rgba(111, 230, 255, .45), transparent); }
-  .campaign-brief p { display: grid; gap: 4px; margin: 0; padding-left: 17px; border-left: 1px solid rgba(255, 211, 107, .34); }
-  .campaign-brief p b { color: #ffd36b; font: 700 10px Rajdhani, 'Noto Sans SC', sans-serif; letter-spacing: .1em; }
-  .campaign-brief p span { color: #c0d1df; font-size: 11px; line-height: 1.55; }
+  .brief-stats { display: flex; align-items: center; gap: 22px; }
+  .brief-stats span { display: grid; gap: 3px; min-width: 50px; }
+  .brief-stats b { color: #f2fbff; font: 800 24px Rajdhani, sans-serif; letter-spacing: .04em; text-shadow: 0 0 20px rgba(112, 228, 255, .18); }
+  .brief-stats small { color: #9db4c4; font-size: 11px; letter-spacing: .1em; }
+  .brief-stats i { width: 1px; height: 36px; background: linear-gradient(transparent, rgba(111, 230, 255, .58), transparent); }
+  .brief-intel { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; padding-left: 20px; border-left: 1px solid rgba(255, 211, 107, .4); }
+  .brief-intel p { display: grid; gap: 4px; min-width: 0; margin: 0; }
+  .brief-intel p b { color: #ffd36b; font: 700 10px Rajdhani, 'Noto Sans SC', sans-serif; letter-spacing: .12em; }
+  .brief-intel p span { overflow: hidden; color: #e0edf4; font-size: 12px; font-weight: 700; line-height: 1.5; text-overflow: ellipsis; white-space: nowrap; }
+  .brief-progress { grid-column: 1 / -1; height: 4px; overflow: hidden; border-radius: 99px; background: rgba(190, 219, 237, .12); }
+  .brief-progress i { display: block; width: 3%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #67eaff, #b582ff, #ff8abd, #ffd36b); box-shadow: 0 0 12px rgba(103, 234, 255, .6); transition: width .6s ease; }
 
   .build-badge { box-shadow: 0 0 18px rgba(255, 211, 107, .12); }
 }
