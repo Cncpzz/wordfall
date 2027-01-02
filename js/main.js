@@ -9,6 +9,7 @@ import { IS_DEMO_BUILD, DEMO_UNLOCK_ALL, CHAPTERS, LEVELS, LEVELS_PER_CHAPTER, A
 import { pool } from './data.js';
 
 const $ = selector => document.querySelector(selector);
+let heroPortraitReady = false;
 
 const STORAGE_MESSAGES = {
   corrupt: '检测到存档数据损坏，已重置为初始进度，并备份了原始数据。',
@@ -36,11 +37,33 @@ function showStorageNotice(message) {
 function syncAmbientMotion() {
   const video = $('.wallpaper-video');
   if (!video) return;
-  if (document.hidden || document.body.classList.contains('reduce-motion') || isChapterMapOpen()) {
+  if (!heroPortraitReady || document.hidden || document.body.classList.contains('reduce-motion') || isChapterMapOpen()) {
     video.pause();
     return;
   }
   if (video.paused) video.play().catch(() => {});
+}
+
+function startAmbientAfterPortrait() {
+  const avatar = $('#displayAvatar');
+  if (!avatar) {
+    heroPortraitReady = true;
+    syncAmbientMotion();
+    return;
+  }
+  const revealBackground = () => {
+    heroPortraitReady = true;
+    syncAmbientMotion();
+  };
+  if (avatar.complete && avatar.naturalWidth > 0) {
+    revealBackground();
+    return;
+  }
+  avatar.addEventListener('load', revealBackground, { once: true });
+  avatar.addEventListener('error', revealBackground, { once: true });
+  if (typeof avatar.decode === 'function') avatar.decode().then(revealBackground, () => {
+    if (avatar.complete) revealBackground();
+  });
 }
 
 function initMotionToggle() {
@@ -63,6 +86,7 @@ function initMotionToggle() {
   });
   document.addEventListener('visibilitychange', syncAmbientMotion);
   document.addEventListener('wordfall:mapchange', syncAmbientMotion);
+  startAmbientAfterPortrait();
   if ($('#motionToggle')) return;
   const motion = document.createElement('button');
   motion.id = 'motionToggle';
